@@ -5,7 +5,7 @@ dnspython==2.6.1
 beautifulsoup4==4.12.3
 aiosqlite==0.20.0
 python-multipart==0.0.32
-pydantic==2.9.0
+pydantic==2.13.4
 pydantic-settings==2.5.0
 python-dotenv==1.0.1
 lxml==6.1.1

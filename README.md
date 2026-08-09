@@ -1,6 +1,6 @@
 <div align="center">
 
-  <h1>🛡️ Secure U / SiteX</h1>
+  <h1>SiteX</h1>
   <p><strong>Open-Source Website Security, Performance & Tech Stack Analyzer</strong></p>
 
   <p>Scan any URL to detect security vulnerabilities, misconfigurations, performance bottlenecks, DNS issues, and tech stack signatures — complete with proof of findings and copy-paste fix code.</p>

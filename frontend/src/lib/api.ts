@@ -15,11 +15,12 @@ export interface ScanStatus {
   progress_message: string;
   created_at: string;
   completed_at: string | null;
-  results: ScanResults | null;
+  results: ScanResults | GithubScanResults | null;
   error: string | null;
 }
 
 export interface ScanResults {
+  type?: 'website';
   url: string;
   scores: ScoreData;
   security: SecurityData;
@@ -28,6 +29,23 @@ export interface ScanResults {
   dns: DNSData;
   mistakes: Mistake[];
   explanations: ExplanationData;
+}
+
+export interface GithubScanResults {
+  type: 'github';
+  url: string;
+  repo: string;
+  default_branch: string;
+  leaked_files: Array<{
+    path: string;
+    type: string;
+    description: string;
+    severity: string;
+    line?: number | null;
+    snippet?: string | null;
+  }>;
+  score: number;
+  roast: string;
 }
 
 export interface ScoreData {
@@ -198,6 +216,21 @@ export async function startScan(url: string): Promise<{ scan_id: string }> {
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     throw new Error(data.detail || 'Failed to start scan');
+  }
+
+  return res.json();
+}
+
+export async function startGithubScan(url: string): Promise<{ scan_id: string }> {
+  const res = await fetch(`${API_BASE}/scan/github`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url }),
+  });
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.detail || 'Failed to start GitHub scan');
   }
 
   return res.json();

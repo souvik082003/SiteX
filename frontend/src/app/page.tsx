@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { startScan, pollScan, type ScanStatus, type ScanResults } from '@/lib/api';
+import { startScan, startGithubScan, pollScan, type ScanStatus, type ScanResults, type GithubScanResults } from '@/lib/api';
 import ProgressBar from '@/components/ProgressBar';
 import ScoreCard from '@/components/ScoreCard';
 import TechStack from '@/components/TechStack';
@@ -10,6 +10,7 @@ import Performance from '@/components/Performance';
 import DNSInfo from '@/components/DNSInfo';
 import ExplanationBox from '@/components/ExplanationBox';
 import ExportButton from '@/components/ExportButton';
+import GithubResults from '@/components/GithubResults';
 import {
   Rocket, Search, Shield, Zap, Wrench, FileCode2,
   AlertTriangle, RefreshCw, XCircle
@@ -19,10 +20,11 @@ type AppState = 'idle' | 'scanning' | 'complete' | 'error';
 
 export default function Home() {
   const [url, setUrl] = useState('');
+  const [scanMode, setScanMode] = useState<'website' | 'github'>('website');
   const [state, setState] = useState<AppState>('idle');
   const [progress, setProgress] = useState(0);
   const [progressMessage, setProgressMessage] = useState('');
-  const [results, setResults] = useState<ScanResults | null>(null);
+  const [results, setResults] = useState<ScanResults | GithubScanResults | null>(null);
   const [error, setError] = useState('');
   const [scannedUrl, setScannedUrl] = useState('');
 
@@ -37,7 +39,9 @@ export default function Home() {
     setScannedUrl(url.trim());
 
     try {
-      const { scan_id } = await startScan(url.trim());
+      const { scan_id } = scanMode === 'website' 
+        ? await startScan(url.trim())
+        : await startGithubScan(url.trim());
 
       const finalStatus = await pollScan(scan_id, (status: ScanStatus) => {
         setProgress(status.progress);
@@ -97,6 +101,39 @@ export default function Home() {
           </p>
 
           <div className="scanner-container">
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 16, marginBottom: 24 }}>
+              <button 
+                onClick={() => setScanMode('website')}
+                style={{
+                  padding: '8px 24px',
+                  borderRadius: 'var(--radius-full)',
+                  background: scanMode === 'website' ? 'var(--primary)' : 'rgba(255,255,255,0.05)',
+                  color: scanMode === 'website' ? '#000' : 'var(--text-muted)',
+                  border: 'none',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                }}
+              >
+                Scan Website
+              </button>
+              <button 
+                onClick={() => setScanMode('github')}
+                style={{
+                  padding: '8px 24px',
+                  borderRadius: 'var(--radius-full)',
+                  background: scanMode === 'github' ? 'var(--primary)' : 'rgba(255,255,255,0.05)',
+                  color: scanMode === 'github' ? '#000' : 'var(--text-muted)',
+                  border: 'none',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  transition: 'all 0.2s',
+                }}
+              >
+                Scan GitHub Repo
+              </button>
+            </div>
+
             <div className="scanner-input-wrapper">
               <div className="scanner-icon">
                 <Search size={24} />
@@ -104,7 +141,7 @@ export default function Home() {
               <input
                 type="url"
                 className="scanner-input"
-                placeholder="https://example.com"
+                placeholder={scanMode === 'website' ? "https://example.com" : "https://github.com/owner/repo"}
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -162,57 +199,63 @@ export default function Home() {
 
         {state === 'complete' && results && (
           <div style={{ animation: 'fadeInUp 0.6s ease-out' }}>
-            <div style={{
-              textAlign: 'center',
-              marginBottom: 40,
-              padding: '12px 24px',
-              borderRadius: 'var(--radius-full)',
-              background: 'rgba(6, 182, 212, 0.05)',
-              border: '1px solid rgba(6, 182, 212, 0.15)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 12,
-              width: '100%',
-              justifyContent: 'center',
-            }}>
-              <span style={{ color: 'var(--text-muted)' }}>Results for</span>
-              <span style={{ color: '#67e8f9', fontFamily: 'var(--font-mono)', fontSize: 16, fontWeight: 600 }}>
-                {scannedUrl}
-              </span>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 24 }}>
-              <ExportButton results={results} url={scannedUrl} />
-            </div>
-
-            <ExplanationBox data={results.explanations} />
-
-            <ScoreCard scores={results.scores} />
-
-            {results.mistakes && results.mistakes.length > 0 && (
-              <div style={{ marginBottom: 64 }}>
-                <div className="section-header">
-                  <div className="section-icon mistakes">
-                    <AlertTriangle size={24} color="#f59e0b" />
-                  </div>
-                  <h2 className="section-title">Mistakes Found</h2>
-                  <span className="section-count">
-                    {results.mistakes.length} issues
+            {results.type === 'github' ? (
+              <GithubResults data={results as GithubScanResults} />
+            ) : (
+              <>
+                <div style={{
+                  textAlign: 'center',
+                  marginBottom: 40,
+                  padding: '12px 24px',
+                  borderRadius: 'var(--radius-full)',
+                  background: 'rgba(6, 182, 212, 0.05)',
+                  border: '1px solid rgba(6, 182, 212, 0.15)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 12,
+                  width: '100%',
+                  justifyContent: 'center',
+                }}>
+                  <span style={{ color: 'var(--text-muted)' }}>Results for</span>
+                  <span style={{ color: '#67e8f9', fontFamily: 'var(--font-mono)', fontSize: 16, fontWeight: 600 }}>
+                    {scannedUrl}
                   </span>
                 </div>
-                <div className="mistakes-list">
-                  {results.mistakes.map((mistake, i) => (
-                    <MistakeCard key={mistake.id} mistake={mistake} index={i} />
-                  ))}
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 24 }}>
+                  <ExportButton results={results as ScanResults} url={scannedUrl} />
                 </div>
-              </div>
+
+                <ExplanationBox data={(results as ScanResults).explanations} />
+
+                <ScoreCard scores={(results as ScanResults).scores} />
+
+                {(results as ScanResults).mistakes && (results as ScanResults).mistakes.length > 0 && (
+                  <div style={{ marginBottom: 64 }}>
+                    <div className="section-header">
+                      <div className="section-icon mistakes">
+                        <AlertTriangle size={24} color="#f59e0b" />
+                      </div>
+                      <h2 className="section-title">Mistakes Found</h2>
+                      <span className="section-count">
+                        {(results as ScanResults).mistakes.length} issues
+                      </span>
+                    </div>
+                    <div className="mistakes-list">
+                      {(results as ScanResults).mistakes.map((mistake, i) => (
+                        <MistakeCard key={mistake.id} mistake={mistake} index={i} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <TechStack data={(results as ScanResults).tech_stack} />
+
+                <Performance data={(results as ScanResults).performance} />
+
+                <DNSInfo data={(results as ScanResults).dns} />
+              </>
             )}
-
-            <TechStack data={results.tech_stack} />
-
-            <Performance data={results.performance} />
-
-            <DNSInfo data={results.dns} />
 
             <div style={{
               textAlign: 'center',
@@ -224,7 +267,7 @@ export default function Home() {
                 className="scan-button"
                 style={{ fontSize: 18, padding: '16px 40px', margin: '0 auto' }}
               >
-                <Search size={20} /> Scan Another Site
+                <Search size={20} /> Scan Another
               </button>
             </div>
           </div>

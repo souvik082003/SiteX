@@ -30,6 +30,8 @@ from app.scanners.browser import get_rendered_html
 from app.analyzers.mistake_finder import find_mistakes
 from app.analyzers.score_engine import calculate_scores
 from app.ai.explainer import generate_explanations
+from app.scanners.github_scanner import scan_github_repo
+from app.analyzers.github_scorer import score_github_repo
 
 router = APIRouter()
 
@@ -83,6 +85,18 @@ class ScanResponse(BaseModel):
     message: str
 
 
+class ScanGithubRequest(BaseModel):
+    url: str
+
+    @field_validator("url")
+    @classmethod
+    def validate_url(cls, v: str) -> str:
+        v = v.strip()
+        if not v.startswith("https://github.com/"):
+            raise ValueError("URL must be a valid GitHub repository URL (https://github.com/owner/repo)")
+        return v
+
+
 # ─── Routes ───
 
 
@@ -121,6 +135,30 @@ async def start_scan(
         scan_id=scan_id,
         status="scanning",
         message=f"Scan started for {request.url}",
+    )
+
+
+@router.post("/scan/github", response_model=ScanResponse)
+async def start_github_scan(
+    request: ScanGithubRequest,
+    background_tasks: BackgroundTasks,
+):
+    """Start a new GitHub repository scan."""
+    recent_scan = await get_recent_scan_for_url(request.url, hours=24)
+    if recent_scan:
+        return ScanResponse(
+            scan_id=recent_scan["id"],
+            status="completed",
+            message=f"Returned cached results from {recent_scan['completed_at']}",
+        )
+
+    scan_id = await create_scan(request.url)
+    background_tasks.add_task(run_github_scan, scan_id, request.url)
+
+    return ScanResponse(
+        scan_id=scan_id,
+        status="scanning",
+        message=f"GitHub scan started for {request.url}",
     )
 
 
@@ -205,6 +243,38 @@ async def run_full_scan(scan_id: str, url: str):
             "explanations": explanations,
         }
 
+        await complete_scan(scan_id, results)
+
+    except Exception as e:
+        await fail_scan(scan_id, str(e))
+
+
+async def run_github_scan(scan_id: str, url: str):
+    """
+    Run the GitHub repository scan in the background.
+    """
+    try:
+        await update_scan_progress(scan_id, 20, "Fetching repository data from GitHub API...")
+        github_data = await scan_github_repo(url)
+        
+        if github_data.get("status") == "error":
+            await fail_scan(scan_id, github_data.get("error", "Failed to scan GitHub repository"))
+            return
+
+        await update_scan_progress(scan_id, 80, "Analyzing leaked files and generating roast...")
+        score_data = score_github_repo(github_data["leaked_files"])
+        
+        results = {
+            "type": "github",
+            "url": url,
+            "repo": github_data["repo"],
+            "default_branch": github_data["default_branch"],
+            "leaked_files": github_data["leaked_files"],
+            "score": score_data["score"],
+            "roast": score_data["roast"]
+        }
+
+        await update_scan_progress(scan_id, 95, "Finalizing report...")
         await complete_scan(scan_id, results)
 
     except Exception as e:

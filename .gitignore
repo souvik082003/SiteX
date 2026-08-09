@@ -1,0 +1,37 @@
+# Environment variables (contains secrets)
+.env
+.env.local
+.env.*.local
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# SQLite Database & Data
+*.db
+*.sqlite
+*.sqlite3
+backend/data/
+
+# Node & Next.js
+node_modules/
+.next/
+out/
+build/
+dist/
+
+# Logs & OS metadata
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

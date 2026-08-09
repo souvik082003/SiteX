@@ -72,12 +72,12 @@ export default function Home() {
     <>
       <header className="site-header">
         <div className="header-inner">
-          <a href="/" className="logo" onClick={(e) => { e.preventDefault(); handleReset(); }}>
+          <button className="logo" style={{background: 'none', border: 'none', padding: 0, cursor: 'pointer', outline: 'none'}} onClick={(e) => { e.preventDefault(); handleReset(); }}>
             <div className="logo-icon">
               <Search size={22} color="#fff" />
             </div>
             <span className="logo-text">SiteX</span>
-          </a>
+          </button>
           <span className="header-badge">BETA</span>
         </div>
       </header>
@@ -302,16 +302,6 @@ export default function Home() {
           </p>
         </footer>
       </div>
-    </>
-  );
-}
-            </div >
-          </div >
-  <div className="footer-bottom">
-    <p>Built with <span style={{ color: '#ef4444' }}>♥</span> by Souvik Samanta — &copy; {new Date().getFullYear()} SiteX</p>
-  </div>
-        </footer >
-      </div >
     </>
   );
 }

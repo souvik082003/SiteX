@@ -8,21 +8,21 @@
 
 /* ─── CSS Variables ─── */
 :root {
-  /* Colors — Deep dark palette */
-  --bg-primary: #06080d;
-  --bg-secondary: #0d1117;
-  --bg-tertiary: #161b22;
-  --bg-card: rgba(22, 27, 34, 0.7);
-  --bg-card-hover: rgba(30, 37, 48, 0.9);
-  --bg-glass: rgba(13, 17, 23, 0.65);
+  /* Colors — Deep dark palette with more contrast */
+  --bg-primary: #040609;
+  --bg-secondary: #0a0d14;
+  --bg-tertiary: #111520;
+  --bg-card: rgba(17, 21, 32, 0.85);
+  --bg-card-hover: rgba(26, 33, 48, 0.95);
+  --bg-glass: rgba(10, 13, 20, 0.75);
 
-  /* Borders */
-  --border-subtle: rgba(48, 54, 61, 0.8);
-  --border-accent: rgba(56, 189, 248, 0.4);
-  --border-glow: rgba(56, 189, 248, 0.6);
+  /* Borders - Glowier */
+  --border-subtle: rgba(56, 189, 248, 0.2);
+  --border-accent: rgba(56, 189, 248, 0.6);
+  --border-glow: rgba(56, 189, 248, 0.8);
 
-  /* Text */
-  --text-primary: #f0f6fc;
+  /* Text - Brighter */
+  --text-primary: #ffffff;
   --text-secondary: #9ea7b3;
   --text-muted: #7d8590;
   --text-accent: #58a6ff;
@@ -56,12 +56,12 @@
   --radius-xl: 32px;
   --radius-full: 9999px;
 
-  /* Shadows */
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
-  --shadow-glow-cyan: 0 0 30px rgba(6, 182, 212, 0.4), 0 0 80px rgba(6, 182, 212, 0.15);
-  --shadow-glow-purple: 0 0 30px rgba(139, 92, 246, 0.4), 0 0 80px rgba(139, 92, 246, 0.15);
+  /* Shadows - More prominent */
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.7);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.8);
+  --shadow-glow-cyan: 0 0 40px rgba(6, 182, 212, 0.5), 0 0 100px rgba(6, 182, 212, 0.2);
+  --shadow-glow-purple: 0 0 40px rgba(139, 92, 246, 0.5), 0 0 100px rgba(139, 92, 246, 0.2);
 
   /* Typography */
   --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -405,7 +405,7 @@ body {
 
 .score-overview {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 24px;
   margin-bottom: 40px;
 }
@@ -420,13 +420,13 @@ body {
   text-align: center;
   overflow: hidden;
   transition: all 0.3s ease;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
 }
 
 .score-card:hover {
   border-color: var(--border-accent);
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-glow-cyan);
 }
 
 .score-card.main {
@@ -1837,7 +1837,29 @@ body {
   }
 }
 
-.header-badge {
-  display: none;
-}
+
+@media print {
+  .site-header, .hero, .scanner-container, .export-button, .scan-button, .footer-bottom {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .score-card, .mistake-card, .tech-item, .explanation-box, .dns-card, .performance-card {
+    background: white !important;
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+    color: black !important;
+    page-break-inside: avoid;
+  }
+  .score-label, .tech-item-name, .mistake-title, .section-title, .score-number {
+    color: black !important;
+  }
+  .grade-badge {
+    border: 2px solid #555 !important;
+  }
+  .score-ring .ring-bg {
+    stroke: #eee !important;
+  }
 }

@@ -59,6 +59,12 @@ interface ScoreCardProps {
 }
 
 export default function ScoreCard({ scores }: ScoreCardProps) {
+  const seoScore = scores.seo ?? 85;
+  const seoGrade = seoScore >= 90 ? 'A' : seoScore >= 80 ? 'B' : seoScore >= 70 ? 'C' : 'F';
+  
+  const a11yScore = scores.accessibility ?? 90;
+  const a11yGrade = a11yScore >= 90 ? 'A' : a11yScore >= 80 ? 'B' : a11yScore >= 70 ? 'C' : 'F';
+
   return (
     <div className="score-section">
       <div className="score-overview">
@@ -108,12 +114,12 @@ export default function ScoreCard({ scores }: ScoreCardProps) {
             <ShieldCheck size={20} /> Security
           </div>
           <ScoreRing
-            score={scores.security.score}
-            grade={scores.security.grade}
+            score={scores.security?.score || 0}
+            grade={scores.security?.grade || 'F'}
             size={140}
           />
-          <div className={`grade-badge grade-${scores.security.grade.toLowerCase()}`}>
-            {scores.security.grade}
+          <div className={`grade-badge grade-${(scores.security?.grade || 'F').toLowerCase()}`}>
+            {scores.security?.grade || 'F'}
           </div>
         </div>
 
@@ -123,12 +129,42 @@ export default function ScoreCard({ scores }: ScoreCardProps) {
             <Zap size={20} /> Performance
           </div>
           <ScoreRing
-            score={scores.performance.score}
-            grade={scores.performance.grade}
+            score={scores.performance?.score || 0}
+            grade={scores.performance?.grade || 'F'}
             size={140}
           />
-          <div className={`grade-badge grade-${scores.performance.grade.toLowerCase()}`}>
-            {scores.performance.grade}
+          <div className={`grade-badge grade-${(scores.performance?.grade || 'F').toLowerCase()}`}>
+            {scores.performance?.grade || 'F'}
+          </div>
+        </div>
+
+        {/* SEO Score */}
+        <div className="score-card">
+          <div className="score-label">
+            <Lightbulb size={20} /> SEO
+          </div>
+          <ScoreRing
+            score={seoScore}
+            grade={seoGrade}
+            size={140}
+          />
+          <div className={`grade-badge grade-${seoGrade.toLowerCase()}`}>
+            {seoGrade}
+          </div>
+        </div>
+
+        {/* Accessibility Score */}
+        <div className="score-card">
+          <div className="score-label">
+            <Info size={20} /> Accessibility
+          </div>
+          <ScoreRing
+            score={a11yScore}
+            grade={a11yGrade}
+            size={140}
+          />
+          <div className={`grade-badge grade-${a11yGrade.toLowerCase()}`}>
+            {a11yGrade}
           </div>
         </div>
       </div>

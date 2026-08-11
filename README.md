@@ -268,5 +268,5 @@ This project is open source and available under the [MIT License](LICENSE).
 ---
 
 <div align="center">
-  <sub>Built with ❤️ by Souvik Samanta and the Open Source Community.</sub>
+  <sub>Built with ❤️ by Souvik Samanta and Open Source Community.</sub>
 </div>

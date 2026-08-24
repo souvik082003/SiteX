@@ -257,7 +257,6 @@ We ❤️ open-source contributions! Whether you're fixing a bug, adding a new s
 - ⚡ **Enhance Performance Scanners**: Build new checks in [`backend/app/scanners/performance.py`](file:///Users/souvik/Project/Secure%20U/backend/app/scanners/performance.py).
 - 🎨 **Improve Frontend Components**: Refine React components or styles in [`frontend/src/components`](file:///Users/souvik/Project/Secure%20U/frontend/src/components).
 
-👉 **Please read our full [CONTRIBUTING.md](./CONTRIBUTING.md) guide before submitting a Pull Request!**
 
 ---
 
